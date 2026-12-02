@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spiral Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0F1C;--surface:#101727;--line:#1B2438;--line2:#2B3852;--on:#26324C;--text:#E6EAF2;--text2:#AEB8CC;--muted:#94A0B8;--accent:#8AB4F8;--warn:#F2B24C;--ink:#0A0F1C}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{min-height:100vh;display:flex;flex-direction:column;color:var(--text);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul,figure{margin:0}
+button{font:inherit}
+svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:'IBM Plex Mono',monospace}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:8px;border:1px solid var(--line2);background:none;color:var(--text);font-size:16px;font-weight:500;cursor:pointer;transition:filter .18s ease,transform .12s ease,opacity .2s ease,background .25s ease,color .25s ease}
+.btn:hover{filter:brightness(1.14)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.38;cursor:not-allowed;filter:none;transform:none}
+.btn:focus-visible,.file:focus-within{outline:2px solid var(--text);outline-offset:3px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:600}
+.btn.quiet{border:0;color:var(--muted);min-height:44px;padding:0 12px;font-size:15px}
+.btn.link{border:0;color:var(--accent);min-height:44px;padding:0;font-size:15px;align-self:flex-start}
+.btn.small{min-height:46px;padding:0 20px;font-size:15px}
+.seg{display:flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:15px;font-weight:500;cursor:pointer;transition:background .25s ease,color .25s ease}
+.seg button[aria-pressed="true"]{background:var(--on);color:var(--text)}
+.seg button:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;background:none;border:0;padding:4px 6px;min-height:44px;color:var(--text);border-radius:6px;cursor:pointer;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:34px;height:34px;stroke:currentColor;stroke-width:4}
+header nav{display:flex;align-items:center;gap:8px}
+main{flex:1;width:100%;margin:0 auto;padding:44px 24px 40px}
+h1{font-size:clamp(36px,5.4vw,62px);line-height:1.06;font-weight:600;letter-spacing:-.025em}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.12;font-weight:600;letter-spacing:-.02em}
+.lead{font-size:17px;color:var(--text2);max-width:520px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+
+/* splash + waiting */
+.center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:48px 24px;text-align:center}
+#analyzing.center{min-height:0;flex:1}
+.logo-lg{width:200px;height:200px;stroke:var(--text);stroke-width:2.6}
+.logo-lg .core,.brand .core{transform-origin:50px 50px}
+.logo-lg .frame{transform-origin:50px 50px}
+#analyzing .core{color:var(--accent);stroke:var(--accent)}
+
+/* home */
+#home{max-width:1120px;display:flex;flex-direction:column;gap:64px;padding-top:56px}
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:48px}
+.hero>div:first-child{flex:999 1 420px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.hero>div:last-child{flex:1 1 300px;display:flex;justify-content:center}
+.hero svg{width:100%;max-width:360px;height:auto}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));border-top:1px solid var(--line)}
+.steps3>div{padding:26px 24px 8px 0;display:flex;flex-direction:column;gap:8px}
+.steps3 b{font-size:18px;font-weight:600}
+.steps3 p{color:var(--muted);font-size:15px}
+.foot{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+
+/* guide */
+#guide{max-width:960px;display:flex;flex-direction:column;gap:36px}
+.progress{display:flex;gap:6px}
+.progress i{flex:1;height:3px;border-radius:2px;background:var(--line);transition:background .4s ease}
+.progress i.on{background:var(--accent)}
+.stepwrap{display:flex;flex-wrap:wrap;align-items:center;gap:40px;min-height:340px}
+.stage{flex:1 1 280px;display:flex;justify-content:center}
+.stage>div{width:100%;max-width:300px;aspect-ratio:1/1;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.stage svg{width:78%;height:78%;stroke:var(--text);stroke-width:2.4}
+.steptext{flex:999 1 340px;min-width:0}
+.steptext>div{display:flex;flex-direction:column;gap:14px}
+.guide-nav{display:flex;justify-content:space-between;gap:12px;padding-top:28px;border-top:1px solid var(--line)}
+
+/* test */
+#test{max-width:1040px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px}
+#test .side{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:20px}
+#test .work{flex:1 1 340px;max-width:480px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.checks{padding:0;list-style:none;font-size:15px;color:var(--text2);border-bottom:1px solid var(--line)}
+.checks li{display:flex;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.checks span{font-family:'IBM Plex Mono',monospace;color:var(--muted)}
+.pad{position:relative;width:100%;aspect-ratio:1/1;background:var(--surface);border:1px solid var(--on);border-radius:16px;overflow:hidden}
+.pad svg,.pad img{position:absolute;inset:0;width:100%;height:100%}
+.pad img{object-fit:contain;background:#fff}
+#padSvg{touch-action:none;cursor:crosshair}
+.ink{stroke:var(--text);stroke-width:3.2}
+.pad .hint{position:absolute;left:0;right:0;top:calc(50% + 34px);text-align:center;font-size:14px;color:var(--muted);pointer-events:none}
+.drop{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.drop p{max-width:300px;font-size:15px;color:var(--text2)}
+.file{position:relative;z-index:1;background:#151D30;min-height:44px;font-size:15px}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+
+@media (max-width:720px){#test{padding-top:24px;gap:20px}#test .checks,#test .side .link{display:none}#test .side{gap:14px}}
+
+/* report */
+#result{max-width:1120px;display:flex;flex-direction:column;gap:32px;padding-top:40px}
+.rep-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.rep-top{display:flex;flex-wrap:wrap;gap:32px;padding-top:28px;border-top:1px solid var(--line)}
+.rep-top .thumb{flex:1 1 240px;max-width:320px;display:flex;flex-direction:column;gap:10px}
+.rep-top .verdict{flex:999 1 380px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.scorecard{display:flex;flex-direction:column;gap:12px;padding:20px 22px;border-radius:14px}
+.scorecard .top{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.scorecard .num{font-family:'IBM Plex Mono',monospace;font-size:34px;font-weight:500}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:16px}
+.sec-head h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:6px;padding:18px 18px 16px}
+.tile .v{font-family:'IBM Plex Mono',monospace;font-size:28px;font-weight:500;line-height:1.15}
+.tile .v small{font-size:15px;color:var(--muted)}
+.tile .l{font-size:14px;color:var(--muted)}
+.tile .n{font-size:13px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.charts figure{display:flex;flex-direction:column;gap:10px;padding:18px}
+.charts figcaption b{display:block;font-size:16px;font-weight:600}
+.charts figcaption span{font-size:13px;color:var(--muted)}
+.charts svg{width:100%;height:auto}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.note{padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);max-width:860px}
+
+/* motion */
+.screen:not([hidden]){animation:enter .55s cubic-bezier(.2,.7,.2,1) both}
+.rise:not([hidden]){animation:enter .45s cubic-bezier(.2,.7,.2,1) both}
+.rise-2{animation:enter .5s cubic-bezier(.2,.7,.2,1) .15s both}
+.rise-3{animation:enter .5s cubic-bezier(.2,.7,.2,1) .3s both}
+.rise-late{animation:enter .6s cubic-bezier(.2,.7,.2,1) .9s both}
+.spin-loop{animation:spin 1.5s cubic-bezier(.6,.05,.35,.95) infinite}
+.spin-intro{animation:spinIntro 2.1s cubic-bezier(.2,.7,.2,1) both}
+.frame-in{animation:frameIn .9s cubic-bezier(.2,.7,.2,1) both}
+.draw-in{stroke-dasharray:1;animation:drawIn 2.4s cubic-bezier(.45,0,.2,1) .25s both}
+.draw-loop{stroke-dasharray:1;animation:drawIn 3.2s cubic-bezier(.45,0,.2,1) .3s both}
+.trace{stroke-dasharray:1;animation:drawIn 1.4s cubic-bezier(.45,0,.2,1) .5s both}
+.pulse{animation:pulse 1.6s ease-out infinite}
+.settle{animation:settle .9s cubic-bezier(.2,.7,.2,1) both}
+.pop{transform-origin:100px 100px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) .25s both}
+.grow{animation:grow 1s cubic-bezier(.2,.7,.2,1) .25s both}
+.dots span{animation:blink 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinIntro{from{opacity:0;transform:rotate(-540deg) scale(.55)}to{opacity:1;transform:none}}
+@keyframes frameIn{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
+@keyframes drawIn{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pulse{from{opacity:.9;transform:scale(.4)}to{opacity:0;transform:scale(1.6)}}
+@keyframes settle{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes grow{from{width:0}}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media print{
+:root{--bg:#fff;--surface:#fff;--line:#c9ced8;--line2:#c9ced8;--on:#e6e9ef;--text:#111827;--text2:#374151;--muted:#4b5563;--accent:#1a56b0;--warn:#8a5200}
+header,.no-print{display:none!important}
+main{padding:0}
+*{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div id="splash" class="center">
+<svg class="logo-lg" data-logo="intro" viewBox="0 0 100 100" role="img" aria-label="Spiral Test logo"></svg>
+<div class="eyebrow rise-late" style="letter-spacing:.22em">Spiral Test</div>
+</div>
+
+<header id="chrome" class="screen" hidden>
+<button class="brand" data-go="home"><svg data-logo="small" viewBox="0 0 100 100" aria-hidden="true"></svg>Spiral Test</button>
+<nav>
+<button class="btn quiet" data-go="guide">How to take the test</button>
+<button class="btn small" data-go="test" style="background:#151D30">Open the test</button>
+</nav>
+</header>
+
+<main id="home" class="screen" hidden>
+<div class="hero">
+<div>
+<div class="eyebrow" style="color:var(--accent)">Tremor screening demo</div>
+<h1>Draw one spiral.<br>See what your hand is telling you.</h1>
+<p class="lead" style="font-size:18px">Spiral drawing is a long-standing clinical exercise for assessing tremor. Draw one on your screen and a model trained on spirals from people with and without Parkinson's disease reads the line.</p>
+<div class="row" style="padding-top:6px">
+<button class="btn primary" data-go="guide">Start the test</button>
+<button class="btn" data-go="test">Skip the walkthrough</button>
+</div>
+</div>
+<div>
+<svg viewBox="0 0 200 200" aria-hidden="true">
+<g stroke="#2B3852" stroke-width="2.4"><path d="M14 44 V26 a12 12 0 0 1 12 -12 H44"/><path d="M156 14 H174 a12 12 0 0 1 12 12 V44"/><path d="M186 156 V174 a12 12 0 0 1 -12 12 H156"/><path d="M44 186 H26 a12 12 0 0 1 -12 -12 V156"/></g>
+<path class="draw-in" pathLength="1" data-guide stroke="var(--accent)" stroke-width="2.6"/>
+<circle cx="100" cy="100" r="3.4" fill="var(--text)"/>
+</svg>
+</div>
+</div>
+<div class="steps3">
+<div><span class="mono muted" style="font-size:13px">01</span><b>Learn the technique</b><p>Four short steps on posture, finger and pace, so the drawing is a fair sample.</p></div>
+<div><span class="mono muted" style="font-size:13px">02</span><b>Draw the spiral</b><p>One continuous line from the centre outwards, on the screen or on paper.</p></div>
+<div><span class="mono muted" style="font-size:13px">03</span><b>Get a report</b><p>A model score plus timing, steadiness and shape measurements you can show a doctor.</p></div>
+</div>
+<div class="foot"><span id="modelInfo"></span><span>Research demo. Not a medical device and not a diagnosis.</span></div>
+</main>
+
+<main id="guide" class="screen" hidden>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px">
+<div class="eyebrow" id="stepLabel">Step 1 of 4</div>
+<button class="btn quiet" data-go="test">Skip</button>
+</div>
+<div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="stepwrap">
+<div class="stage"><div class="card" style="border-radius:16px">
+<svg class="rise" data-step="0" viewBox="0 0 200 200" aria-hidden="true">
+<g stroke="#2B3852"><line x1="22" y1="150" x2="178" y2="150"/><line x1="40" y1="150" x2="40" y2="176"/><line x1="160" y1="150" x2="160" y2="176"/></g>
+<g class="settle"><rect x="52" y="132" width="96" height="12" rx="4"/><line x1="88" y1="138" x2="112" y2="138" stroke="var(--accent)"/></g>
+<path d="M100 60 V104 M88 92 L100 104 L112 92" stroke="var(--accent)"/>
+</svg>
+<svg class="rise" data-step="1" viewBox="0 0 200 200" aria-hidden="true" hidden>
+<rect x="56" y="22" width="88" height="156" rx="12" stroke="#2B3852"/>
+<circle class="pulse" cx="100" cy="100" r="26" stroke="var(--accent)" style="transform-origin:100px 100px"/>
+<circle cx="100" cy="100" r="5" fill="var(--accent)" stroke="none"/>
+<path d="M100 100 C112 118 120 140 122 170" stroke-dasharray="2 7"/>
+</svg>
+<svg class="rise" data-step="2" viewBox="0 0 200 200" aria-hidden="true" hidden>
+<path class="draw-loop" pathLength="1" data-guide stroke="var(--accent)" stroke-width="2.6"/>
+<circle cx="100" cy="100" r="3.4" fill="var(--text)" stroke="none"/>
+</svg>
+<svg class="rise" data-step="3" viewBox="0 0 200 200" aria-hidden="true" hidden>
+<path data-guide stroke="#55627D" stroke-width="2.6"/>
+<g class="pop"><circle cx="100" cy="100" r="24" fill="var(--accent)" stroke="none"/><path d="M89 100 L97 108 L112 92" stroke="#0A0F1C" stroke-width="3.4"/></g>
+</svg>
+</div></div>
+<div class="steptext">
+<div class="rise" data-step="0"><h2>Put the phone flat on a table</h2><p class="lead">Sit down and lay the device in front of you. Holding it in your other hand adds movement that has nothing to do with the test.</p></div>
+<div class="rise" data-step="1" hidden><h2>Use one finger, wrist in the air</h2><p class="lead">Draw with the index finger of the hand you write with. Keep your wrist and forearm off the table so the hand moves freely. Resting it steadies the line and hides tremor.</p></div>
+<div class="rise" data-step="2" hidden><h2>Start at the dot and wind outwards</h2><p class="lead">Make about three full turns in one continuous line, leaving a clear gap between each turn. Do not lift your finger until you reach the edge.</p></div>
+<div class="rise" data-step="3" hidden><h2>Normal pace, one attempt</h2><p class="lead">Draw at the speed that feels natural. Do not go back to tidy a wobble, because the wobbles are what the test reads. When the spiral is done, tap Analyse.</p></div>
+</div>
+</div>
+<div class="guide-nav">
+<button class="btn" id="prevStep" style="min-height:48px">Back</button>
+<button class="btn primary" id="nextStep" style="min-height:48px">Next</button>
+</div>
+</main>
+
+<main id="test" class="screen" hidden>
+<div class="side">
+<h2>Draw your spiral</h2>
+<ul class="checks">
+<li><span>1</span>Device flat on a table</li>
+<li><span>2</span>Index finger, wrist off the table</li>
+<li><span>3</span>From the dot outwards, about three turns</li>
+<li><span>4</span>Normal pace, no corrections</li>
+</ul>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div class="muted" style="font-size:14px">Hand used for this drawing</div>
+<div class="seg" id="handSeg" style="max-width:260px"><button aria-pressed="true" data-val="Right">Right</button><button aria-pressed="false" data-val="Left">Left</button></div>
+</div>
+<button class="btn link" data-go="guide">Show the walkthrough again</button>
+</div>
+<div class="work">
+<div class="seg" id="modeSeg"><button aria-pressed="true" data-val="draw">Draw on screen</button><button aria-pressed="false" data-val="photo">Photo of paper</button></div>
+<div class="pad rise" id="drawPad">
+<svg id="padSvg" viewBox="0 0 400 400" role="img" aria-label="Drawing area. Draw a spiral starting from the centre dot.">
+<circle cx="200" cy="200" r="5" fill="var(--accent)"/>
+<circle id="padPulse" class="pulse" cx="200" cy="200" r="22" stroke="var(--accent)" stroke-width="2" style="transform-origin:200px 200px"/>
+<path id="ink" class="ink"/>
+</svg>
+<div class="hint" id="padHint">Start here</div>
+</div>
+<div class="pad drop rise" id="photoPad" hidden>
+<img id="photoImg" alt="Your uploaded spiral" hidden>
+<p id="photoHelp">Draw the spiral with a pen on plain white paper, then photograph it straight on with the spiral filling the frame.</p>
+<label class="btn file"><span id="photoLabel">Choose a photo</span><input id="photoInput" type="file" accept="image/*"></label>
+</div>
+<div style="display:flex;gap:12px">
+<button class="btn" id="clearBtn" disabled>Clear</button>
+<button class="btn primary" id="analyseBtn" style="flex:1" disabled>Analyse spiral</button>
+</div>
+</div>
+</main>
+
+<main id="analyzing" class="screen center" aria-live="polite" hidden>
+<svg class="logo-lg" data-logo="loop" viewBox="0 0 100 100" aria-hidden="true"></svg>
+<div style="display:flex;flex-direction:column;gap:8px">
+<h2 style="font-size:26px">Reading your spiral<span class="dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span></h2>
+<p class="muted" style="font-size:15px">Measuring timing, steadiness and shape.</p>
+</div>
+</main>
+
+<main id="error" class="screen center" hidden style="min-height:0;flex:1">
+<h2>The model could not be reached</h2>
+<p class="lead" id="errorText"></p>
+<div class="row"><button class="btn primary" id="retrySend">Try again</button><button class="btn" data-go="test">Back to the drawing</button></div>
+</main>
+
+<main id="result" class="screen" hidden>
+<div class="rep-head">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div class="eyebrow">Spiral test report</div>
+<div id="reportMeta" style="font-size:15px;color:var(--text2)"></div>
+</div>
+<div class="row no-print">
+<button class="btn small" id="printBtn">Print or save as PDF</button>
+<button class="btn small primary" id="againBtn">Draw again</button>
+</div>
+</div>
+<div class="rep-top">
+<div class="thumb">
+<div class="pad" style="border-color:var(--line)">
+<svg id="resultSvg" viewBox="0 0 400 400" role="img" aria-label="The spiral that was analysed"><path id="resultInk" class="ink"/></svg>
+<img id="resultImg" alt="The uploaded spiral that was analysed" hidden>
+</div>
+<div class="mono muted" style="font-size:13px">Analysed drawing</div>
+</div>
+<div class="verdict">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h2 id="verdictTitle" style="font-size:clamp(28px,4vw,40px);line-height:1.1"></h2>
+<p id="verdictText" style="font-size:16px;color:var(--text2);max-width:560px"></p>
+</div>
+<div class="scorecard card">
+<div class="top"><span class="muted" style="font-size:15px">Model score</span><span class="num"><span id="scoreNum"></span><small class="muted" style="font-size:15px"> / 100</small></span></div>
+<div class="bar" id="scoreBar" role="img"><i class="grow" id="scoreFill"></i></div>
+<div class="scale"><span>0 · steady</span><span>50 · threshold</span><span>100 · tremor-like</span></div>
+<div class="muted" style="font-size:13px" id="scoreNote"></div>
+</div>
+</div>
+</div>
+<div class="rise-2">
+<div class="sec-head"><h3>Measured from the drawing</h3><span class="muted" style="font-size:14px">Recorded from the finger's path and timing, independent of the model score</span></div>
+<div class="tiles" id="tiles"></div>
+<div class="card" id="noDyn" style="padding:20px 22px;font-size:15px;color:var(--text2)" hidden></div>
+</div>
+<div class="charts rise-3" id="charts">
+<figure class="card">
+<figcaption><b>Unrolled spiral</b><span>Distance from the centre as the line winds outwards. A perfect spiral is the dashed straight line; wobbles show as ripples around it.</span></figcaption>
+<svg viewBox="0 0 320 140" role="img" aria-label="Line chart of distance from centre against turns drawn, compared with an ideal straight line">
+<line x1="10" y1="130" x2="310" y2="130" stroke="var(--on)" stroke-width="1"/>
+<path id="fitPath" stroke="#7C89A3" stroke-width="1.4" stroke-dasharray="4 5"/>
+<path id="unrollPath" class="trace" pathLength="1" stroke="var(--accent)" stroke-width="2"/>
+</svg>
+<div class="axis"><span>Centre</span><span id="turnsAxis"></span></div>
+</figure>
+<figure class="card">
+<figcaption><b>Drawing speed</b><span>How fast the finger moved over the course of the drawing. Hesitations show as dips.</span></figcaption>
+<svg viewBox="0 0 320 140" role="img" aria-label="Line chart of drawing speed over time">
+<line x1="10" y1="130" x2="310" y2="130" stroke="var(--on)" stroke-width="1"/>
+<path id="speedPath" class="trace" pathLength="1" stroke="var(--text)" stroke-width="2"/>
+</svg>
+<div class="axis"><span>Start</span><span id="timeAxis"></span></div>
+</figure>
+</div>
+<p class="note">For the clinician: this is a research demo, not a validated instrument. The measurements are descriptive and have no clinical reference ranges. A single drawing cannot confirm or rule out Parkinson's disease, and results depend on the device, surface and how the test was performed.</p>
+</main>
+
+<script>
+(function () {
+'use strict';
+var API = '/spiral';
+var $ = function (id) { return document.getElementById(id); };
+var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+/* ---------- geometry for the logo and guide spiral ---------- */
+function pt(cx, cy, r, deg) {
+  var a = deg * Math.PI / 180;
+  return (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+}
+function spiral(cx, cy, r0, r1, turns, endDeg, stepDeg) {
+  var total = turns * 360, out = [];
+  for (var d = 0; d <= total; d += stepDeg) out.push(pt(cx, cy, r0 + (r1 - r0) * (d / total), endDeg - total + d));
+  return 'M' + out.join(' L');
+}
+function arc(cx, cy, r, from, to) {
+  var out = [];
+  for (var d = from; d <= to; d += 4) out.push(pt(cx, cy, r, d));
+  return 'M' + out.join(' L');
+}
+var FRAME = '<path d="M20 33 V26 a6 6 0 0 1 6 -6 H33"/><path d="M67 20 H74 a6 6 0 0 1 6 6 V33"/><path d="M80 67 V74 a6 6 0 0 1 -6 6 H67"/><path d="M33 80 H26 a6 6 0 0 1 -6 -6 V67"/>';
+var CORE = '<path d="' + spiral(50, 50, 1.2, 13.5, 2.1, 75, 8) + '"/><path stroke-width="1.8" d="' + arc(50, 50, 17.5, -105, 48) + '"/>' +
+  '<path stroke-width="1.4" d="' + arc(50, 50, 17.5, 190, 222) + '"/>' +
+  '<circle cx="40.2" cy="36.1" r="2.2" fill="currentColor" stroke="none"/><circle cx="58.5" cy="64.7" r="2.2" fill="currentColor" stroke="none"/>';
+all('[data-logo]').forEach(function (svg) {
+  var kind = svg.getAttribute('data-logo');
+  var frameCls = kind === 'intro' ? 'frame frame-in' : 'frame';
+  var coreCls = kind === 'intro' ? 'core spin-intro' : kind === 'loop' ? 'core spin-loop' : 'core';
+  svg.innerHTML = '<g class="' + frameCls + '">' + FRAME + '</g><g class="' + coreCls + '" style="color:inherit">' + CORE + '</g>';
+});
+var GUIDE = spiral(100, 100, 3, 66, 3, 20, 6);
+all('[data-guide]').forEach(function (p) { p.setAttribute('d', GUIDE); });
+
+/* ---------- state ---------- */
+var state = { step: 0, mode: 'draw', hand: 'Right', strokes: [], photoBlob: null, photoUrl: '', accuracy: null };
+var drawing = false, raf = 0;
+
+function show(name) {
+  ['splash', 'home', 'guide', 'test', 'analyzing', 'error', 'result'].forEach(function (id) { $(id).hidden = id !== name; });
+  $('chrome').hidden = name === 'splash';
+  document.querySelector('.brand .core').classList.toggle('spin-loop', name === 'analyzing');
+  if (name === 'guide') setStep(0);
+  window.scrollTo(0, 0);
+}
+all('[data-go]').forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-go')); }); });
+
+/* ---------- walkthrough ---------- */
+function setStep(i) {
+  state.step = i;
+  all('[data-step]').forEach(function (el) { el.hidden = +el.getAttribute('data-step') !== i; });
+  all('.progress i').forEach(function (el, k) { el.classList.toggle('on', k <= i); });
+  $('stepLabel').textContent = 'Step ' + (i + 1) + ' of 4';
+  $('prevStep').disabled = i === 0;
+  $('nextStep').textContent = i === 3 ? 'Start drawing' : 'Next';
+}
+$('prevStep').addEventListener('click', function () { setStep(Math.max(0, state.step - 1)); });
+$('nextStep').addEventListener('click', function () { if (state.step === 3) show('test'); else setStep(state.step + 1); });
+
+/* ---------- drawing pad ---------- */
+function segmented(id, onPick) {
+  var buttons = all('#' + id + ' button');
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      onPick(b.getAttribute('data-val'));
+    });
+  });
+}
+segmented('handSeg', function (v) { state.hand = v; });
+segmented('modeSeg', function (v) {
+  state.mode = v;
+  $('drawPad').hidden = v !== 'draw';
+  $('photoPad').hidden = v !== 'photo';
+  refresh();
+});
+function inkPath() {
+  return state.strokes.map(function (s) {
+    var p = s.map(function (q) { return q.x.toFixed(1) + ' ' + q.y.toFixed(1); });
+    return 'M' + p.join(' L') + (p.length === 1 ? ' L' + p[0] : '');
+  }).join(' ');
+}
+function refresh() {
+  var has = state.mode === 'draw' ? state.strokes.length > 0 : !!state.photoBlob;
+  $('ink').setAttribute('d', inkPath());
+  $('padPulse').style.display = state.strokes.length ? 'none' : '';
+  $('padHint').hidden = state.strokes.length > 0;
+  $('photoImg').hidden = !state.photoUrl;
+  $('photoHelp').hidden = !!state.photoUrl;
+  $('photoLabel').textContent = state.photoUrl ? 'Choose a different photo' : 'Choose a photo';
+  $('clearBtn').disabled = !has;
+  $('analyseBtn').disabled = !has;
+}
+function pos(e) {
+  var b = $('padSvg').getBoundingClientRect();
+  return { x: (e.clientX - b.left) / b.width * 400, y: (e.clientY - b.top) / b.height * 400, t: e.timeStamp };
+}
+function queue() { cancelAnimationFrame(raf); raf = requestAnimationFrame(refresh); }
+var pad = $('padSvg');
+pad.addEventListener('pointerdown', function (e) {
+  e.preventDefault();
+  pad.setPointerCapture(e.pointerId);
+  drawing = true;
+  state.strokes.push([pos(e)]);
+  queue();
+});
+pad.addEventListener('pointermove', function (e) {
+  if (!drawing) return;
+  var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  if (!evs.length) evs = [e];
+  var s = state.strokes[state.strokes.length - 1];
+  evs.forEach(function (ev) { s.push(pos(ev)); });
+  queue();
+});
+['pointerup', 'pointercancel'].forEach(function (n) { pad.addEventListener(n, function () { drawing = false; }); });
+$('clearBtn').addEventListener('click', function () {
+  if (state.mode === 'draw') state.strokes = []; else { state.photoBlob = null; state.photoUrl = ''; $('photoInput').value = ''; }
+  refresh();
+});
+$('photoInput').addEventListener('change', function (e) {
+  var f = e.target.files && e.target.files[0];
+  if (!f) return;
+  state.photoBlob = f;
+  state.photoUrl = URL.createObjectURL(f);
+  $('photoImg').src = state.photoUrl;
+  refresh();
+});
+
+/* ---------- measurements from the stroke ---------- */
+function plot(xs, ys, xMax, yMax) {
+  var n = xs.length, skip = Math.max(1, Math.ceil(n / 260)), out = [];
+  for (var i = 0; i < n; i += skip) out.push((10 + 300 * xs[i] / xMax).toFixed(1) + ' ' + (130 - 118 * Math.min(1, ys[i] / yMax)).toFixed(1));
+  return 'M' + out.join(' L');
+}
+function measure(strokes) {
+  var rms = function (a) { return Math.sqrt(a.reduce(function (s, v) { return s + v * v; }, 0) / a.length); };
+  var pts = [].concat.apply([], strokes);
+  var out = { ok: false, lifts: Math.max(0, strokes.length - 1) };
+  if (pts.length < 40) return out;
+  var t0 = pts[0].t, dur = (pts[pts.length - 1].t - t0) / 1000;
+  if (dur < 1) return out;
+  var c = pts[0], prev = null, acc = 0, th = [], rr = [], tt = [], i, j;
+  pts.forEach(function (p) {
+    var dx = p.x - c.x, dy = p.y - c.y, r = Math.hypot(dx, dy);
+    if (r < 10) return;
+    var a = Math.atan2(dy, dx);
+    if (prev !== null) {
+      var d = a - prev;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      acc += d;
+    }
+    prev = a; th.push(acc); rr.push(r); tt.push((p.t - t0) / 1000);
+  });
+  var n = th.length;
+  if (n < 30 || Math.abs(acc) < Math.PI) return out;
+  var dir = acc >= 0 ? 1 : -1;
+  for (i = 0; i < n; i++) th[i] *= dir;
+  var mt = th.reduce(function (s, v) { return s + v; }, 0) / n;
+  var mr = rr.reduce(function (s, v) { return s + v; }, 0) / n;
+  var sxy = 0, sxx = 0;
+  for (i = 0; i < n; i++) { sxy += (th[i] - mt) * (rr[i] - mr); sxx += (th[i] - mt) * (th[i] - mt); }
+  var b = sxy / sxx, a0 = mr - b * mt;
+  var maxR = Math.max.apply(null, rr), maxTh = Math.max.apply(null, th);
+  var e = rr.map(function (r, k) { return r - (a0 + b * th[k]); });
+  // fine wobble = what is left after removing the slow drift (0.5 s moving average)
+  var hp = e.map(function (v, k) {
+    var s = 0, cnt = 0;
+    for (j = k; j >= 0 && tt[k] - tt[j] <= 0.25; j--) { s += e[j]; cnt++; }
+    for (j = k + 1; j < n && tt[j] - tt[k] <= 0.25; j++) { s += e[j]; cnt++; }
+    return v - s / cnt;
+  });
+  var sp = [], st = [];
+  strokes.forEach(function (s) {
+    for (var k = 4; k < s.length; k++) {
+      var dt = (s[k].t - s[k - 1].t) / 1000;
+      if (dt <= 0) continue;
+      sp.push(Math.hypot(s[k].x - s[k - 1].x, s[k].y - s[k - 1].y) / dt);
+      st.push((s[k].t - t0) / 1000);
+    }
+  });
+  var sm = sp.map(function (v, k) {
+    var s = 0, cnt = 0;
+    for (j = Math.max(0, k - 4); j <= Math.min(sp.length - 1, k + 4); j++) { s += sp[j]; cnt++; }
+    return s / cnt;
+  });
+  var ms = sm.reduce(function (s, v) { return s + v; }, 0) / sm.length;
+  var sd = Math.sqrt(sm.reduce(function (s, v) { return s + (v - ms) * (v - ms); }, 0) / sm.length);
+  var rhythm = 'No clear rhythm';
+  if (dur >= 2 && n / dur >= 25) {
+    var N = Math.floor((tt[n - 1] - tt[0]) * 50), u = [];
+    j = 0;
+    for (i = 0; i < N; i++) {
+      var t = tt[0] + i / 50;
+      while (j < n - 2 && tt[j + 1] < t) j++;
+      var w = (t - tt[j]) / Math.max(1e-6, tt[j + 1] - tt[j]);
+      u.push(hp[j] + (hp[j + 1] - hp[j]) * Math.min(1, Math.max(0, w)));
+    }
+    var best = 0, bestF = 0, sum = 0, cntF = 0;
+    for (var f = 2; f <= 12; f += 0.25) {
+      var re = 0, im = 0;
+      for (i = 0; i < N; i++) { re += u[i] * Math.cos(2 * Math.PI * f * i / 50); im += u[i] * Math.sin(2 * Math.PI * f * i / 50); }
+      var p = re * re + im * im;
+      sum += p; cntF++;
+      if (p > best) { best = p; bestF = f; }
+    }
+    if (best > 5 * (sum / cntF)) rhythm = 'Strongest rhythm ' + bestF.toFixed(1) + ' Hz';
+  }
+  out.ok = true;
+  out.dur = dur;
+  out.turns = Math.abs(acc) / (2 * Math.PI);
+  out.speedCv = sd / ms * 100;
+  out.shape = rms(e) / maxR * 100;
+  out.wobble = rms(hp) / maxR * 100;
+  out.rhythm = rhythm;
+  out.unrollD = plot(th, rr, maxTh, maxR * 1.05);
+  out.fitD = plot([0, maxTh], [Math.max(0, a0), a0 + b * maxTh], maxTh, maxR * 1.05);
+  out.speedD = plot(st, sm, dur, Math.max.apply(null, sm) * 1.1);
+  return out;
+}
+
+/* ---------- image sent to the model ---------- */
+function toBlob(canvas) { return new Promise(function (res) { canvas.toBlob(res, 'image/png'); }); }
+function drawingBlob() {
+  var c = document.createElement('canvas');
+  c.width = c.height = 400;
+  var g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400);
+  g.strokeStyle = '#000'; g.lineWidth = 3; g.lineCap = g.lineJoin = 'round';
+  state.strokes.forEach(function (s) {
+    g.beginPath();
+    g.moveTo(s[0].x, s[0].y);
+    s.forEach(function (q) { g.lineTo(q.x, q.y); });
+    g.stroke();
+  });
+  return toBlob(c);
+}
+function photoBlob() {
+  return new Promise(function (res, rej) {
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, 800 / Math.max(img.width, img.height));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.drawImage(img, 0, 0, c.width, c.height);
+      toBlob(c).then(res);
+    };
+    img.onerror = function () { rej(new Error('That file could not be read as an image.')); };
+    img.src = state.photoUrl;
+  });
+}
+
+/* ---------- analyse ---------- */
+function analyse() {
+  var m = state.mode === 'draw' ? measure(state.strokes) : { ok: false };
+  var when = new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  show('analyzing');
+  var wait = new Promise(function (r) { setTimeout(r, 1800); });
+  var call = (state.mode === 'draw' ? drawingBlob() : photoBlob()).then(function (blob) {
+    return fetch(API + '/predict', { method: 'POST', headers: { 'Content-Type': 'image/png' }, body: blob });
+  }).then(function (r) {
+    if (!r.ok) throw new Error('The server answered with an error (' + r.status + ').');
+    return r.json();
+  });
+  Promise.all([call, wait]).then(function (v) { report(v[0], m, when); }).catch(function (err) {
+    $('errorText').textContent = (err && err.message ? err.message + ' ' : '') + 'Check that the Colab notebook is still running, then try again.';
+    show('error');
+  });
+}
+$('analyseBtn').addEventListener('click', analyse);
+$('retrySend').addEventListener('click', analyse);
+
+function report(res, m, when) {
+  var score = Math.round(res.parkinson_probability * 100);
+  var high = score >= 50;
+  var isDraw = state.mode === 'draw';
+  $('reportMeta').textContent = when + ' · ' + state.hand + ' hand · ' + (isDraw ? 'Drawn on screen' : 'Photo of paper');
+  $('resultSvg').style.display = isDraw ? '' : 'none';
+  $('resultInk').setAttribute('d', inkPath());
+  $('resultImg').hidden = isDraw;
+  if (!isDraw) $('resultImg').src = state.photoUrl;
+  $('verdictTitle').textContent = high ? 'This drawing shows a tremor-like pattern' : 'No tremor pattern found in this drawing';
+  $('verdictText').textContent = high
+    ? "The line resembles spirals drawn by people with Parkinson's disease in the training data. Many things can cause this, including a shaky surface, caffeine or tiredness."
+    : "The line looks like the spirals drawn by people without Parkinson's disease in the training data.";
+  var color = high ? 'var(--warn)' : 'var(--accent)';
+  $('scoreNum').textContent = score;
+  $('scoreNum').style.color = color;
+  $('scoreFill').style.width = Math.max(score, 2) + '%';
+  $('scoreFill').style.background = color;
+  $('scoreBar').setAttribute('aria-label', 'Model score ' + score + ' out of 100');
+  $('scoreNote').textContent = "Image classifier output: how closely the picture of the line matches Parkinson's spirals in the training set." +
+    (state.accuracy !== null ? ' Accuracy in cross-validation: ' + (state.accuracy * 100).toFixed(0) + '%.' : '');
+  var tiles = m.ok ? [
+    ['Drawing time', m.dur.toFixed(1), 's', 'From first touch to last lift'],
+    ['Turns completed', m.turns.toFixed(1), '', 'The walkthrough asks for about three'],
+    ['Pen lifts', String(m.lifts), '', 'Times the finger left the screen mid-drawing'],
+    ['Speed variation', m.speedCv.toFixed(0), '%', 'Spread of drawing speed around its average'],
+    ['Shape deviation', m.shape.toFixed(1), '%', 'Average distance from a perfect spiral, as a share of its radius'],
+    ['Fine wobble', m.wobble.toFixed(2), '%', m.rhythm + '. Rapid side-to-side movement of the line']
+  ] : [];
+  var box = $('tiles');
+  box.textContent = '';
+  tiles.forEach(function (t) {
+    var d = document.createElement('div');
+    d.className = 'tile card';
+    d.innerHTML = '<div class="l"></div><div class="v"><span></span><small></small></div><div class="n"></div>';
+    d.querySelector('.l').textContent = t[0];
+    d.querySelector('.v span').textContent = t[1];
+    d.querySelector('.v small').textContent = t[2] ? ' ' + t[2] : '';
+    d.querySelector('.n').textContent = t[3];
+    box.appendChild(d);
+  });
+  box.hidden = !m.ok;
+  $('charts').hidden = !m.ok;
+  $('noDyn').hidden = m.ok;
+  $('noDyn').textContent = isDraw
+    ? 'The drawing was too short to measure. Draw at least one full turn, taking a second or more, to get timing and steadiness measurements.'
+    : 'Timing and steadiness can only be measured when the spiral is drawn on the screen. A photo gives the model score alone.';
+  if (m.ok) {
+    $('unrollPath').setAttribute('d', m.unrollD);
+    $('fitPath').setAttribute('d', m.fitD);
+    $('speedPath').setAttribute('d', m.speedD);
+    $('turnsAxis').textContent = m.turns.toFixed(1) + ' turns';
+    $('timeAxis').textContent = m.dur.toFixed(1) + ' s';
+  }
+  show('result');
+}
+$('printBtn').addEventListener('click', function () { window.print(); });
+$('againBtn').addEventListener('click', function () {
+  state.strokes = []; state.photoBlob = null; state.photoUrl = ''; $('photoInput').value = '';
+  refresh(); show('test');
+});
+
+/* ---------- start ---------- */
+fetch(API + '/info').then(function (r) { return r.json(); }).then(function (info) {
+  state.accuracy = typeof info.cv_accuracy === 'number' ? info.cv_accuracy : null;
+  var parts = [];
+  if (state.accuracy !== null) parts.push('Cross-validated accuracy: ' + (state.accuracy * 100).toFixed(0) + '%');
+  if (info.n_images) parts.push('Trained on ' + info.n_images + ' spiral drawings');
+  $('modelInfo').textContent = parts.join(' · ');
+}).catch(function () {});
+refresh();
+setTimeout(function () { show('home'); }, 2600);
+})();
+</script>
+</body>
+</html>
